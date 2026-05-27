@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lección 18: Conservación de los Alimentos - Ciencias Naturales</title>
+    <!-- Tailwind CSS para el diseño -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome para los íconos educativos -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        escoOrange: '#db6015',
+                        escoYellow: '#f7be00',
+                        escoBlue: '#244b5a',
+                        escoRed: '#993921',
+                        escoBg: '#f0f8ff'
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Tahoma', 'Geneva', 'Verdana', 'sans-serif']
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'bounce-slow': 'bounce 3s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            background-color: #f0f8ff; /* Fondo Azul Claro Escolaris */
+            overflow: hidden; 
+            touch-action: manipulation; 
+        }
+        .slide { display: none; height: 100%; width: 100%; }
+        .slide.active { display: flex; flex-direction: column; animation: fadeIn 0.4s ease-out forwards; }
+        
+        /* Ocultar barra de desplazamiento pero permitir scroll interno si es necesario en móviles */
+        .slide-content { overflow-y: auto; -ms-overflow-style: none; scrollbar-width: none; }
+        .slide-content::-webkit-scrollbar { display: none; }
+
+        .btn-option {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .btn-option:active { transform: scale(0.95); }
+        .btn-option:hover { border-color: #db6015; background-color: #fffaf5; }
+
+        /* Estilo para los hotspots interactivos de exploración */
+        .hotspot {
+            position: absolute;
+            width: 40px; height: 40px;
+            background-color: #db6015;
+            color: white;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+            animation: pulse 2s infinite;
+            z-index: 10;
+        }
+        .hotspot:hover, .hotspot:active { transform: scale(1.1); }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(219, 96, 21, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(219, 96, 21, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(219, 96, 21, 0); }
+        }
+    </style>
+</head>
+<body class="h-screen w-full flex items-center justify-center p-2 md:p-6 text-escoBlue font-sans">
+
+    <!-- Contenedor Principal (Simula el libro/presentación) -->
+    <div class="relative w-full max-w-5xl h-full max-h-[900px] bg-white rounded-3xl shadow-2xl flex border-4 border-white/50 ring-4 ring-escoBlue/10">
+        
+        <!-- Flecha Izquierda (Navegación) -->
+        <button id="btnPrev" onclick="prevSlide()" class="absolute left-0 top-1/2 -translate-y-1/2 -ml-4 md:-ml-8 z-50 bg-escoYellow text-escoBlue w-12 h-12 md:w-16 md:h-16 rounded-full flex items-center justify-center shadow-lg hover:bg-escoOrange hover:text-white transition-all text-2xl md:text-3xl border-4 border-white hidden">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <!-- Contenedor de Diapositivas -->
+        <div id="slider" class="w-full h-full p-6 md:p-10 relative">
+            
+            <!-- 1. Portada motivadora -->
+            <div class="slide active" id="slide-1">
+                <div class="slide-content h-full flex flex-col items-center justify-center text-center space-y-6">
+                    <div class="bg-escoBlue text-white px-6 py-2 rounded-full text-sm font-bold tracking-wider mb-4 uppercase">
+                        Colegio Escolaris • Ciencias Naturales • 4to Primaria
+                    </div>
+                    <h1 class="text-4xl md:text-6xl font-extrabold text-escoBlue leading-tight">
+                        Conservación <br>
+                        <span class="text-escoOrange">de los alimentos</span>
+                    </h1>
+                    <div class="bg-escoYellow/20 p-6 md:p-10 rounded-full my-6 flex items-center justify-center shadow-inner relative">
+                        <i class="fas fa-apple-whole text-6xl md:text-8xl text-escoRed"></i>
+                        <i class="fas fa-snowflake text-4xl md:text-6xl text-blue-400 -ml-4 mt-10"></i>
+                    </div>
+                    <div class="bg-escoOrange text-white p-4 rounded-2xl shadow-md max-w-lg">
+                        <p class="text-lg md:text-xl font-medium">¡Hola! Hoy descubriremos los súper poderes que usamos para que nuestra comida no se arruine. ¿Estás listo?</p>
+                    </div>
+                    <div class="mt-4 text-gray-400 font-semibold text-sm">Lección 18</div>
+                </div>
+            </div>
+
+            <!-- 2. Objetivos de aprendizaje -->
+            <div class="slide" id="slide-2">
+                <div class="slide-content h-full flex flex-col justify-center">
+                    <h2 class="text-3xl md:text-4xl font-bold text-escoOrange mb-8 border-b-4 border-escoYellow inline-block pb-2">Nuestro mapa de hoy</h2>
+                    <div class="space-y-6 max-w-3xl mx-auto w-full">
+                        <div class="flex items-start bg-escoBg p-6 rounded-2xl shadow-sm border border-blue-100">
+                            <div class="bg-escoBlue text-white w-12 h-12 rounded-full flex items-center justify-center text-2xl flex-shrink-0 mr-4">
+                                <i class="fas fa-microscope"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-escoBlue mb-2">Objetivo 1</h3>
+                                <p class="text-lg text-gray-700">Comprender por qué los alimentos cambian, huelen mal y se arruinan con el tiempo.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start bg-escoBg p-6 rounded-2xl shadow-sm border border-blue-100">
+                            <div class="bg-escoOrange text-white w-12 h-12 rounded-full flex items-center justify-center text-2xl flex-shrink-0 mr-4">
+                                <i class="fas fa-shield-halved"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-escoBlue mb-2">Objetivo 2</h3>
+                                <p class="text-lg text-gray-700">Conocer los métodos más importantes para proteger y conservar nuestra comida segura y deliciosa.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Activación de conocimientos previos -->
+            <div class="slide" id="slide-3">
+                <div class="slide-content h-full flex flex-col justify-center items-center text-center">
+                    <h2 class="text-3xl md:text-4xl font-bold text-escoBlue mb-8">Pensemos un momento...</h2>
+                    <div class="flex flex-col md:flex-row items-center justify-center gap-8 mb-8">
+                        <div class="bg-white p-6 rounded-2xl shadow-lg border-2 border-gray-100 relative">
+                            <i class="fas fa-bread-slice text-7xl text-yellow-700"></i>
+                            <div class="absolute top-2 right-2 text-green-500 text-3xl"><i class="fas fa-virus"></i></div>
+                        </div>
+                        <i class="fas fa-arrow-right text-4xl text-gray-300 hidden md:block"></i>
+                        <div class="bg-white p-6 rounded-2xl shadow-lg border-2 border-gray-100 relative">
+                            <i class="fas fa-apple-whole text-7xl text-escoRed opacity-50"></i>
+                            <i class="fas fa-worm text-4xl text-green-600 absolute bottom-4 right-4"></i>
+                        </div>
+                    </div>
+                    <div class="bg-escoYellow/20 p-6 rounded-2xl max-w-2xl border-l-8 border-escoYellow">
+                        <p class="text-xl md:text-2xl font-medium text-gray-800">
+                            ¿Alguna vez has visto un pan con manchas verdes o una manzana que se puso café por dentro? 
+                            <br><br>
+                            <span class="text-escoOrange font-bold">¿Por qué crees que pasa eso a la comida si la dejamos mucho tiempo afuera?</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Palabras clave -->
+            <div class="slide" id="slide-4">
+                <div class="slide-content h-full flex flex-col justify-center">
+                    <h2 class="text-3xl md:text-4xl font-bold text-escoOrange mb-2 text-center">Palabras Clave</h2>
+                    <p class="text-center text-gray-500 mb-8">Tu vocabulario científico para hoy</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-2xl shadow-md border-t-8 border-escoBlue text-center flex flex-col items-center">
+                            <div class="w-16 h-16 bg-escoBlue text-white rounded-full flex items-center justify-center text-3xl mb-4">
+                                <i class="fas fa-bug"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Microorganismos</h3>
+                            <p class="text-gray-600">Seres vivos pequeñitos, como bacterias u hongos, que no vemos pero están en el aire y en las cosas.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-md border-t-8 border-escoRed text-center flex flex-col items-center">
+                            <div class="w-16 h-16 bg-escoRed text-white rounded-full flex items-center justify-center text-3xl mb-4">
+                                <i class="fas fa-trash-can"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Descomposición</h3>
+                            <p class="text-gray-600">Es cuando un alimento se pudre, cambia de color, textura y olor, porque los microorganismos se lo comen.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-md border-t-8 border-escoYellow text-center flex flex-col items-center">
+                            <div class="w-16 h-16 bg-escoYellow text-escoBlue rounded-full flex items-center justify-center text-3xl mb-4">
+                                <i class="fas fa-jar"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Conservación</h3>
+                            <p class="text-gray-600">Son los trucos y métodos que usamos para detener o retrasar a los microorganismos, protegiendo la comida.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Contenido Principal 1 -->
+            <div class="slide" id="slide-5">
+                <div class="slide-content h-full flex flex-col md:flex-row items-center justify-center gap-8">
+                    <div class="flex-1 space-y-6">
+                        <div class="inline-block bg-escoRed text-white px-4 py-1 rounded-full text-sm font-bold">Problema</div>
+                        <h2 class="text-3xl md:text-5xl font-bold text-escoBlue">¿Por qué se arruina la comida?</h2>
+                        <p class="text-lg md:text-xl text-gray-700">
+                            Los <span class="font-bold text-escoRed">microorganismos</span> (bacterias y hongos) son los culpables. 
+                            Ellos buscan la comida para alimentarse, igual que nosotros.
+                        </p>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+                            <p class="font-bold text-escoOrange mb-2">A ellos les encanta vivir donde hay:</p>
+                            <ul class="list-none space-y-2">
+                                <li><i class="fas fa-temperature-arrow-up text-escoRed w-6 text-center"></i> Calor (temperatura ambiente)</li>
+                                <li><i class="fas fa-droplet text-blue-500 w-6 text-center"></i> Humedad (agua en la comida)</li>
+                                <li><i class="fas fa-wind text-gray-400 w-6 text-center"></i> Aire (oxígeno)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="flex-1 flex justify-center">
+                        <div class="relative w-64 h-64 bg-yellow-100 rounded-full flex items-center justify-center shadow-xl border-4 border-white">
+                            <i class="fas fa-cheese text-8xl text-yellow-500"></i>
+                            <i class="fas fa-virus text-green-500 text-3xl absolute top-8 left-10 animate-bounce"></i>
+                            <i class="fas fa-bacterium text-escoRed text-2xl absolute bottom-12 right-12 animate-pulse"></i>
+                            <i class="fas fa-virus text-green-600 text-xl absolute top-1/2 right-6"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. Contenido Principal 2: Frío -->
+            <div class="slide" id="slide-6">
+                <div class="slide-content h-full flex flex-col md:flex-row-reverse items-center justify-center gap-8">
+                    <div class="flex-1 space-y-6">
+                        <div class="inline-block bg-blue-500 text-white px-4 py-1 rounded-full text-sm font-bold">Solución 1</div>
+                        <h2 class="text-3xl md:text-5xl font-bold text-escoBlue">El poder del Frío <i class="fas fa-snowflake text-blue-400"></i></h2>
+                        <p class="text-lg md:text-xl text-gray-700">
+                            El frío hace que las bacterias "se queden dormidas" o se muevan muy lento, por eso no pueden arruinar la comida rápido.
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+                                <div class="text-xl font-bold text-blue-600 mb-2"><i class="fas fa-door-closed"></i> Refrigeración</div>
+                                <p class="text-sm">Conserva días. (Ej: Leche, verduras, sobras de comida).</p>
+                            </div>
+                            <div class="bg-blue-100 p-4 rounded-xl border border-blue-300 shadow-inner">
+                                <div class="text-xl font-bold text-blue-800 mb-2"><i class="fas fa-icicles"></i> Congelación</div>
+                                <p class="text-sm">Conserva meses. El agua de la comida se vuelve hielo. (Ej: Carne cruda).</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-1 flex justify-center">
+                        <div class="bg-gradient-to-b from-blue-100 to-blue-300 w-48 md:w-64 h-80 rounded-t-3xl border-8 border-gray-100 shadow-2xl relative overflow-hidden flex flex-col">
+                            <div class="h-1/3 border-b-4 border-white bg-blue-50 flex items-center justify-center">
+                                <i class="fas fa-snowflake text-blue-300 text-4xl"></i>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center justify-center gap-4 p-4">
+                                <i class="fas fa-carrot text-escoOrange text-4xl"></i>
+                                <i class="fas fa-bottle-water text-blue-500 text-4xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. Contenido Principal 3: Otros métodos -->
+            <div class="slide" id="slide-7">
+                <div class="slide-content h-full flex flex-col justify-center">
+                    <h2 class="text-3xl md:text-4xl font-bold text-escoBlue mb-6 text-center">Otros métodos geniales</h2>
+                    <p class="text-center text-lg mb-8 max-w-2xl mx-auto text-gray-700">Si no tenemos frío, podemos quitarle a las bacterias el agua o el aire que necesitan.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-2xl shadow border-2 border-escoYellow flex flex-col items-center text-center">
+                            <i class="fas fa-sun text-escoYellow text-5xl mb-4"></i>
+                            <h3 class="font-bold text-xl mb-2">Deshidratación</h3>
+                            <p class="text-sm text-gray-600">Es secar el alimento. Sin agua, los hongos no pueden vivir. <br><br><span class="font-bold text-escoOrange">Ej: Pasas, leche en polvo.</span></p>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow border-2 border-gray-300 flex flex-col items-center text-center">
+                            <i class="fas fa-cubes-stacked text-gray-400 text-5xl mb-4"></i>
+                            <h3 class="font-bold text-xl mb-2">Salazón</h3>
+                            <p class="text-sm text-gray-600">Se cubre el alimento con mucha sal. La sal absorbe el agua y mata bacterias. <br><br><span class="font-bold text-escoOrange">Ej: Pescado seco.</span></p>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow border-2 border-green-500 flex flex-col items-center text-center">
+                            <i class="fas fa-box-archive text-green-500 text-5xl mb-4"></i>
+                            <h3 class="font-bold text-xl mb-2">Al vacío</h3>
+                            <p class="text-sm text-gray-600">Se mete en una bolsa y se le saca todo el aire (oxígeno). <br><br><span class="font-bold text-escoOrange">Ej: Salchichas, jamón.</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8. Exploración visual (Interactivo con Clic) -->
+            <div class="slide" id="slide-8">
+                <div class="slide-content h-full flex flex-col">
+                    <h2 class="text-2xl md:text-3xl font-bold text-escoOrange mb-2 text-center">Explora la Cocina</h2>
+                    <p class="text-center mb-4 text-gray-600 font-medium">Haz clic en los botones naranjas parpadeantes para descubrir cómo se conserva cada cosa.</p>
+                    
+                    <div class="flex-1 relative bg-escoBg rounded-2xl border-4 border-escoBlue/20 overflow-hidden shadow-inner flex items-center justify-center">
+                        
+                        <!-- Ilustración de la cocina -->
+                        <div class="relative w-full max-w-2xl h-64 md:h-96 border-b-8 border-gray-400 bg-white shadow-xl rounded-t-xl mt-12 flex justify-between px-10">
+                            <!-- Refri -->
+                            <div class="w-32 md:w-48 h-full bg-gray-100 border-2 border-gray-300 rounded-t-lg relative">
+                                <div class="absolute top-1/4 left-0 w-full h-1 bg-gray-300"></div>
+                                <div class="absolute top-1/2 left-0 w-full h-1 bg-gray-300"></div>
+                                <i class="fas fa-apple-whole text-escoRed text-2xl absolute top-4 left-4"></i>
+                                <i class="fas fa-fish text-blue-400 text-2xl absolute bottom-8 left-10"></i>
+                                
+                                <div class="hotspot" style="top: 20%; left: 30%;" onclick="showExplorationInfo('Refrigerador / Congelador', 'Aquí usamos el FRÍO. Mantenemos las verduras frescas y la carne congelada para que los microorganismos se queden dormidos.', 'fa-snowflake')">
+                                    <i class="fas fa-hand-pointer"></i>
+                                </div>
+                            </div>
+
+                            <!-- Despensa -->
+                            <div class="w-32 md:w-48 h-1/2 bg-yellow-800/10 border-2 border-yellow-800/30 rounded flex flex-col justify-around p-2 relative mt-10">
+                                <div class="w-full h-2 bg-yellow-800/40"></div>
+                                <i class="fas fa-jar text-yellow-600 text-3xl mx-auto -mt-6 bg-white rounded-full p-1"></i>
+                                
+                                <div class="w-full h-2 bg-yellow-800/40 mt-4"></div>
+                                <i class="fas fa-box text-orange-800 text-3xl mx-auto -mt-6 bg-white rounded-sm"></i>
+
+                                <div class="hotspot" style="top: 10%; right: -10px;" onclick="showExplorationInfo('Despensa seca', 'Aquí guardamos cosas sin agua, como frijoles secos, pasas (deshidratadas) o alimentos envasados al vacío. ¡Sin agua ni aire no hay bacterias!', 'fa-sun')">
+                                    <i class="fas fa-hand-pointer"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel de Información -->
+                        <div id="exploration-panel" class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white w-11/12 max-w-md p-4 rounded-xl shadow-2xl border-2 border-escoOrange hidden flex-col items-center text-center z-20">
+                            <i id="exp-icon" class="fas fa-info-circle text-3xl text-escoOrange mb-2"></i>
+                            <h3 id="exp-title" class="font-bold text-lg mb-1">Título</h3>
+                            <p id="exp-desc" class="text-sm text-gray-700 mb-3">Descripción</p>
+                            <button onclick="document.getElementById('exploration-panel').classList.add('hidden')" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-2 rounded-full font-bold text-sm">Cerrar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 9. Actividad de comprensión (Verdadero/Falso) -->
+            <div class="slide" id="slide-9">
+                <div class="slide-content h-full flex flex-col justify-center items-center text-center">
+                    <div class="bg-escoOrange text-white px-4 py-1 rounded-full text-sm font-bold mb-6"><i class="fas fa-brain"></i> Reto 1</div>
+                    <h2 class="text-2xl md:text-4xl font-bold text-escoBlue mb-8">¿Verdadero o Falso?</h2>
+                    
+                    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg border-2 border-blue-100 max-w-2xl w-full">
+                        <p class="text-xl md:text-2xl font-medium mb-8 text-gray-800">
+                            "Meter la comida al refrigerador MATA a todas las bacterias y hongos instantáneamente."
+                        </p>
+                        <div class="flex flex-col md:flex-row gap-4 justify-center">
+                            <button onclick="handleActivity1(true)" class="btn-option bg-blue-50 hover:bg-blue-100 text-blue-800 border-2 border-blue-200 font-bold py-4 px-8 rounded-xl text-xl w-full md:w-auto">
+                                Verdadero <i class="fas fa-check ml-2"></i>
+                            </button>
+                            <button onclick="handleActivity1(false)" class="btn-option bg-red-50 hover:bg-red-100 text-red-800 border-2 border-red-200 font-bold py-4 px-8 rounded-xl text-xl w-full md:w-auto">
+                                Falso <i class="fas fa-xmark ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 10. Juego Educativo (Clasificación por Toque) -->
+            <div class="slide" id="slide-10">
+                <div class="slide-content h-full flex flex-col">
+                    <div class="text-center mb-6">
+                        <div class="inline-block bg-escoYellow text-escoBlue px-4 py-1 rounded-full text-sm font-bold mb-2"><i class="fas fa-gamepad"></i> Mini Juego</div>
+                        <h2 class="text-2xl md:text-3xl font-bold text-escoBlue">Ordena la compra</h2>
+                        <p class="text-gray-600 font-medium">Ayuda a guardar los alimentos tocando el lugar correcto.</p>
+                    </div>
+
+                    <div class="flex-1 flex flex-col items-center justify-center gap-8 relative">
+                        
+                        <!-- Elemento Actual -->
+                        <div id="game-item-card" class="bg-white p-6 rounded-2xl shadow-xl border-4 border-escoOrange text-center animate-bounce-slow max-w-xs w-full">
+                            <div id="game-icon" class="text-6xl mb-4 text-gray-700"><i class="fas fa-drumstick-bite"></i></div>
+                            <h3 id="game-name" class="text-2xl font-bold text-gray-800">Carne Cruda</h3>
+                        </div>
+
+                        <!-- Botones de Destino -->
+                        <div class="flex gap-4 w-full max-w-md">
+                            <button onclick="playGame('frio')" class="btn-option flex-1 bg-blue-50 border-2 border-blue-400 p-4 rounded-xl flex flex-col items-center text-blue-800 shadow-sm">
+                                <i class="fas fa-snowflake text-3xl mb-2"></i>
+                                <span class="font-bold">Al Refrigerador</span>
+                            </button>
+                            <button onclick="playGame('seco')" class="btn-option flex-1 bg-yellow-50 border-2 border-yellow-600 p-4 rounded-xl flex flex-col items-center text-yellow-800 shadow-sm">
+                                <i class="fas fa-box text-3xl mb-2"></i>
+                                <span class="font-bold">A la Despensa</span>
+                            </button>
+                        </div>
+
+                        <div class="text-sm font-bold text-gray-400 mt-2">Alimento <span id="game-progress" class="text-escoOrange">1</span> de 3</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 11. Aplicación Práctica -->
+            <div class="slide" id="slide-11">
+                <div class="slide-content h-full flex flex-col justify-center items-center">
+                    <div class="bg-green-500 text-white px-4 py-1 rounded-full text-sm font-bold mb-6"><i class="fas fa-lightbulb"></i> Situación Real</div>
+                    
+                    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg border-l-8 border-green-500 max-w-3xl w-full">
+                        <div class="flex items-start gap-4 mb-6">
+                            <i class="fas fa-house-chimney text-4xl text-gray-400 mt-1"></i>
+                            <p class="text-lg md:text-xl text-gray-700">
+                                "La abuela compró mucho pescado fresco en el mercado, pero <span class="font-bold text-escoRed">no lo van a cocinar hoy</span>, sino hasta la <span class="font-bold underline">próxima semana</span>."
+                            </p>
+                        </div>
+                        
+                        <h3 class="font-bold text-xl text-escoBlue mb-4 text-center">¿Qué es lo mejor que pueden hacer para conservarlo?</h3>
+                        
+                        <div class="space-y-3">
+                            <button onclick="handleActivity2('a')" class="btn-option w-full text-left p-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 font-medium">
+                                A) Dejarlo sobre la mesa de la cocina tapado con un trapo.
+                            </button>
+                            <button onclick="handleActivity2('b')" class="btn-option w-full text-left p-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 font-medium">
+                                B) Guardarlo en el refrigerador normal (parte de abajo).
+                            </button>
+                            <button onclick="handleActivity2('c')" class="btn-option w-full text-left p-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-800 font-medium">
+                                C) Meterlo al congelador para que se vuelva hielo.
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 12. Repaso Final (Selección Múltiple) -->
+            <div class="slide" id="slide-12">
+                <div class="slide-content h-full flex flex-col justify-center items-center text-center">
+                    <h2 class="text-3xl font-bold text-escoOrange mb-2">Repaso Final</h2>
+                    <p class="mb-8 text-gray-600 font-medium">Demuestra que eres un experto en conservación.</p>
+
+                    <div class="bg-escoBg p-6 md:p-8 rounded-2xl shadow-inner border border-blue-100 max-w-2xl w-full">
+                        <p class="text-xl md:text-2xl font-bold text-escoBlue mb-6">
+                            ¿Qué método de conservación le quita toda el <span class="text-blue-500">AGUA</span> a los alimentos para que los microorganismos no puedan vivir?
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <button onclick="handleRepaso(false, '¡Recuerda! La refrigeración usa frío, no quita el agua.')" class="btn-option p-4 rounded-xl bg-white border-2 border-gray-200 shadow font-bold text-gray-700 text-lg">Refrigeración</button>
+                            <button onclick="handleRepaso(true, '¡Correcto! Deshidratar o secar el alimento le quita el agua, como se hace con las uvas pasas.')" class="btn-option p-4 rounded-xl bg-white border-2 border-gray-200 shadow font-bold text-gray-700 text-lg">Deshidratación</button>
+                            <button onclick="handleRepaso(false, 'El envasado al vacío quita el aire, no el agua. Intenta de nuevo.')" class="btn-option p-4 rounded-xl bg-white border-2 border-gray-200 shadow font-bold text-gray-700 text-lg">Al vacío</button>
+                            <button onclick="handleRepaso(false, 'La congelación convierte el agua en hielo, pero el agua sigue ahí. Piensa en secar.')" class="btn-option p-4 rounded-xl bg-white border-2 border-gray-200 shadow font-bold text-gray-700 text-lg">Congelación</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 13. Metacognición -->
+            <div class="slide" id="slide-13">
+                <div class="slide-content h-full flex flex-col justify-center items-center">
+                    <h2 class="text-3xl font-bold text-escoBlue mb-8 text-center">Momento de reflexionar</h2>
+                    
+                    <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-3xl border-t-8 border-escoYellow relative">
+                        <i class="fas fa-quote-left text-4xl text-escoYellow/30 absolute top-4 left-4"></i>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <h3 class="font-bold text-escoOrange text-xl mb-2"><i class="fas fa-check-circle mr-2"></i> ¿Qué aprendí hoy?</h3>
+                                <p class="text-gray-700 bg-orange-50 p-4 rounded-xl">Que los alimentos se arruinan por microorganismos que buscan agua, aire y calor, y que usamos métodos (como frío o secado) para detenerlos.</p>
+                            </div>
+                            
+                            <div>
+                                <h3 class="font-bold text-escoBlue text-xl mb-2"><i class="fas fa-star mr-2"></i> ¿Cómo me sirve esto en casa?</h3>
+                                <p class="text-gray-700 bg-blue-50 p-4 rounded-xl">Ahora sé que debo meter la leche al refri y que los frijoles crudos pueden ir en la despensa porque no tienen agua.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 text-center">
+                            <p class="font-bold text-gray-500 mb-2">Toca el botón si entendiste todo:</p>
+                            <button onclick="showFeedback(true, '¡Excelente! Eres un científico de alimentos. Vamos al final.', 'Terminar Lección', () => nextSlide())" class="bg-escoYellow hover:bg-yellow-500 text-escoBlue font-bold py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95 text-lg">
+                                ¡Todo claro! <i class="fas fa-thumbs-up ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 14. Cierre y reconocimiento -->
+            <div class="slide" id="slide-14">
+                <div class="slide-content h-full flex flex-col justify-center items-center text-center">
+                    <div class="relative w-40 h-40 mb-6">
+                        <i class="fas fa-certificate text-8xl md:text-9xl text-escoYellow drop-shadow-2xl absolute inset-0 flex items-center justify-center animate-pulse"></i>
+                        <i class="fas fa-award text-5xl md:text-6xl text-escoOrange absolute inset-0 flex items-center justify-center mt-2"></i>
+                    </div>
+                    
+                    <h1 class="text-4xl md:text-6xl font-extrabold text-escoBlue mb-4">¡Misión Cumplida!</h1>
+                    <p class="text-xl md:text-2xl text-gray-600 max-w-xl">
+                        Has completado la lección 18 con éxito. Ahora conoces los secretos para la conservación de los alimentos.
+                    </p>
+                    <div class="mt-8 bg-white px-8 py-3 rounded-full shadow font-bold text-escoOrange border-2 border-escoOrange">
+                        Colegio Escolaris
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Flecha Derecha (Navegación) -->
+        <button id="btnNext" onclick="nextSlide()" class="absolute right-0 top-1/2 -translate-y-1/2 -mr-4 md:-mr-8 z-50 bg-escoYellow text-escoBlue w-12 h-12 md:w-16 md:h-16 rounded-full flex items-center justify-center shadow-lg hover:bg-escoOrange hover:text-white transition-all text-2xl md:text-3xl border-4 border-white">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+
+    </div>
+
+    <!-- Modal de Retroalimentación (Feedback) -->
+    <div id="feedback-modal" class="fixed inset-0 bg-escoBlue/80 z-[100] hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl transform transition-transform scale-95" id="feedback-content">
+            <div id="fb-icon-container" class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-4 border-4">
+                <i id="fb-icon" class="fas fa-check"></i>
+            </div>
+            <h2 id="fb-title" class="text-2xl font-bold mb-2">¡Correcto!</h2>
+            <p id="fb-message" class="text-gray-700 mb-6 font-medium text-lg">Mensaje explicativo.</p>
+            <button id="fb-btn" class="w-full font-bold py-3 px-4 rounded-xl text-white shadow-md transition-transform active:scale-95 text-lg">
+                Continuar
+            </button>
+        </div>
+    </div>
+
+    <!-- Script de Lógica -->
+    <script>
+        // Navegación
+        let currentSlide = 1;
+        const totalSlides = 14;
+
+        function updateSlider() {
+            document.querySelectorAll('.slide').forEach(el => el.classList.remove('active'));
+            document.getElementById(`slide-${currentSlide}`).classList.add('active');
+            
+            const btnPrev = document.getElementById('btnPrev');
+            const btnNext = document.getElementById('btnNext');
+            
+            btnPrev.classList.toggle('hidden', currentSlide === 1);
+            btnNext.classList.toggle('hidden', currentSlide === totalSlides);
+            
+            document.getElementById('exploration-panel').classList.add('hidden');
+        }
+
+        function nextSlide() {
+            if(currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlider();
+            }
+        }
+
+        function prevSlide() {
+            if(currentSlide > 1) {
+                currentSlide--;
+                updateSlider();
+            }
+        }
+
+        // Sistema de Feedback
+        let currentCallback = null;
+
+        function showFeedback(isCorrect, message, btnText, callback = null) {
+            const modal = document.getElementById('feedback-modal');
+            const content = document.getElementById('feedback-content');
+            const iconContainer = document.getElementById('fb-icon-container');
+            const icon = document.getElementById('fb-icon');
+            const title = document.getElementById('fb-title');
+            const msg = document.getElementById('fb-message');
+            const btn = document.getElementById('fb-btn');
+
+            currentCallback = callback;
+
+            if(isCorrect) {
+                iconContainer.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-4 border-4 border-green-500 bg-green-100 text-green-600";
+                icon.className = "fas fa-check";
+                title.innerText = "¡Muy bien!";
+                title.className = "text-3xl font-bold mb-2 text-green-600";
+                btn.className = "w-full font-bold py-3 px-4 rounded-xl text-white shadow-md transition-transform active:scale-95 bg-green-500 hover:bg-green-600";
+            } else {
+                iconContainer.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-4 border-4 border-escoRed bg-red-50 text-escoRed";
+                icon.className = "fas fa-xmark";
+                title.innerText = "¡Ups! Casi...";
+                title.className = "text-3xl font-bold mb-2 text-escoRed";
+                btn.className = "w-full font-bold py-3 px-4 rounded-xl text-white shadow-md transition-transform active:scale-95 bg-escoOrange hover:bg-orange-600";
+            }
+
+            msg.innerText = message;
+            btn.innerText = btnText;
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => content.classList.remove('scale-95'), 10);
+
+            btn.onclick = () => {
+                content.classList.add('scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    if(currentCallback) currentCallback();
+                }, 150);
+            };
+        }
+
+        // Lógica de Actividades
+        
+        // Actividad 1
+        function handleActivity1(answer) {
+            if(answer === false) {
+                showFeedback(true, "¡Correcto! La refrigeración NO mata a las bacterias, solo las 'duerme' por el frío.", "Avanzar", () => nextSlide());
+            } else {
+                showFeedback(false, "Piénsalo bien. El frío duerme a las bacterias, pero no las elimina. Por eso la comida se arruina si la dejas MUCHOS días ahí.", "Intentar de nuevo");
+            }
+        }
+
+        // Exploración (Slide 8)
+        function showExplorationInfo(title, desc, iconName) {
+            const panel = document.getElementById('exploration-panel');
+            document.getElementById('exp-title').innerText = title;
+            document.getElementById('exp-desc').innerText = desc;
+            document.getElementById('exp-icon').className = `fas ${iconName} text-3xl text-escoOrange mb-2`;
+            panel.classList.remove('hidden');
+        }
+
+        // Actividad 2: Mini Juego
+        const gameItems = [
+            { name: "Carne Cruda", icon: "fa-drumstick-bite", correct: "frio", msgCorrect: "¡Sí! La carne cruda siempre debe ir al frío.", msgError: "¡Cuidado! Si dejas la carne afuera se llenará de bacterias." },
+            { name: "Frijoles Secos", icon: "fa-seedling", correct: "seco", msgCorrect: "¡Perfecto! Al no tener agua, la despensa es ideal.", msgError: "No es necesario el refri, al estar secos van en la despensa." },
+            { name: "Leche Abierta", icon: "fa-jug-detergent", correct: "frio", msgCorrect: "¡Muy bien! Abierta debe ir al frío para no ponerse agria.", msgError: "¡Se arruinará afuera! La leche abierta necesita frío." }
+        ];
+        let currentGameIndex = 0;
+
+        function updateGameUI() {
+            if(currentGameIndex < gameItems.length) {
+                const item = gameItems[currentGameIndex];
+                document.getElementById('game-icon').innerHTML = `<i class="fas ${item.icon}"></i>`;
+                document.getElementById('game-name').innerText = item.name;
+                document.getElementById('game-progress').innerText = currentGameIndex + 1;
+            }
+        }
+
+        function playGame(selectedArea) {
+            const item = gameItems[currentGameIndex];
+            if(selectedArea === item.correct) {
+                showFeedback(true, item.msgCorrect, "Siguiente alimento", () => {
+                    currentGameIndex++;
+                    if(currentGameIndex >= gameItems.length) {
+                        showFeedback(true, "¡Has ordenado toda la comida como un experto!", "Avanzar", () => nextSlide());
+                    } else {
+                        updateGameUI();
+                    }
+                });
+            } else {
+                showFeedback(false, item.msgError, "Reintentar");
+            }
+        }
+
+        // Actividad 3
+        function handleActivity2(option) {
+            if(option === 'c') {
+                showFeedback(true, "¡Excelente! Como falta mucho tiempo (una semana), congelarla es la única forma de que dure tanto.", "Continuar", () => nextSlide());
+            } else if (option === 'b') {
+                showFeedback(false, "El refri es bueno, pero el pescado crudo solo dura 1 o 2 días. Necesitan que dure una SEMANA.", "Intentar de nuevo");
+            } else {
+                showFeedback(false, "¡Oh no! Afuera con el calor, el pescado se arruinará hoy mismo.", "Intentar de nuevo");
+            }
+        }
+
+        // Repaso
+        function handleRepaso(isCorrect, msg) {
+            if(isCorrect) {
+                showFeedback(true, msg, "Continuar", () => nextSlide());
+            } else {
+                showFeedback(false, msg, "Intentar de nuevo");
+            }
+        }
+
+        // Inicializar
+        updateSlider();
+        updateGameUI();
+    </script>
+</body>
+</html>
